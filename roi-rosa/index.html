@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rentabilité Rosa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --surface-2:#F5F7F9; --ink:#17202B; --ink-2:#465262; --muted:#6A7583;
+  --line:#D4DAE1; --line-soft:#E4E8ED;
+  --accent:#C2410C; --accent-ink:#FFFFFF; --accent-soft:#FCE9DE;
+  --good:#1D7437; --good-soft:#DCF0E2; --warn:#8F5E00; --warn-soft:#FAEFD3; --bad:#B42318; --bad-soft:#FBE3E0;
+  --grid:#E3E8ED;
+  --display:"Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1217; --surface:#161B22; --surface-2:#1C232C; --ink:#E6EAF0; --ink-2:#B2BBC6; --muted:#8792A0;
+    --line:#2B3440; --line-soft:#222A34;
+    --accent:#FF8A4C; --accent-ink:#1A0D05; --accent-soft:#3A2418;
+    --good:#62D286; --good-soft:#14301D; --warn:#F2B84B; --warn-soft:#33280F; --bad:#FF7F70; --bad-soft:#3A1915;
+    --grid:#242C37;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1217; --surface:#161B22; --surface-2:#1C232C; --ink:#E6EAF0; --ink-2:#B2BBC6; --muted:#8792A0;
+  --line:#2B3440; --line-soft:#222A34;
+  --accent:#FF8A4C; --accent-ink:#1A0D05; --accent-soft:#3A2418;
+  --good:#62D286; --good-soft:#14301D; --warn:#F2B84B; --warn-soft:#33280F; --bad:#FF7F70; --bad-soft:#3A1915;
+  --grid:#242C37;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 96px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+input,select,button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* En-tête */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:24px}
+.brand{display:flex;flex-direction:column;gap:6px;max-width:760px}
+.kicker{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;font-stretch:112%;letter-spacing:-.01em;line-height:1.05}
+.lede{margin:4px 0 0;color:var(--ink-2);max-width:62ch}
+.presets{display:flex;flex-direction:column;gap:8px}
+.presets .lab{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Grille principale */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+.inputs{display:flex;flex-direction:column;gap:20px;min-width:0}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:16px}
+.step-head{display:flex;gap:14px;align-items:baseline}
+.step-no{font:700 13px/1 var(--mono);color:var(--accent);border:1.5px solid var(--accent);border-radius:6px;padding:5px 7px;flex:none}
+.step-head h2{font-size:21px;font-weight:700;font-stretch:108%}
+.step-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.step-head > div{display:flex;flex-direction:column}
+
+/* Lignes éditables */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line-soft)}
+.row.head{border-top:0;padding-top:0;font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.team-row{grid-template-columns:minmax(120px,1.6fr) 64px 118px 92px 96px 32px}
+.task-row{grid-template-columns:minmax(150px,2fr) 72px minmax(110px,1fr) 76px 84px 32px}
+.cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.m-lab{display:none;font-size:12px;color:var(--muted)}
+.field{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:7px 9px;min-width:0}
+.field:hover{border-color:var(--muted)}
+select.field{padding-right:4px}
+.unit{position:relative;display:block}
+.unit .field{padding-right:30px;text-align:right}
+.unit.w2 .field{padding-right:44px}
+.unit.w3 .field{padding-right:62px}
+.unit i{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:14px;pointer-events:none}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.out{font:500 14px/1.2 var(--mono);text-align:right;color:var(--ink)}
+.out small{display:block;font:400 11px/1.3 var(--body);color:var(--muted)}
+.del{width:30px;height:30px;border-radius:6px;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+.del:hover{border-color:var(--line);color:var(--bad)}
+.del:disabled{opacity:.3;cursor:not-allowed}
+.add{align-self:flex-start;border:1px dashed var(--line);background:none;border-radius:6px;padding:7px 12px;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:14px}
+.add:hover{border-color:var(--accent);color:var(--accent)}
+.row-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.total{font-size:14px;color:var(--ink-2)}
+.total b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+
+/* Contrôles segmentés */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--surface-2);flex-wrap:wrap;gap:2px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.opt{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:8px;padding:12px 14px}
+.opt p{margin:0;font-size:14px;color:var(--ink-2);max-width:52ch}
+.inline{display:flex;flex-wrap:wrap;gap:16px}
+.inline .cell{width:170px}
+.cell > .lbl{font-size:14px;font-weight:600;color:var(--ink-2)}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* Investissement */
+.invest{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.slider-row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
+.slider-row .unit{width:130px;flex:none}
+.scale{display:flex;justify-content:space-between;font:400 12px var(--mono);color:var(--muted)}
+
+/* Bilan */
+.bilan{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bilan-top{padding:22px 22px 18px;background:var(--ink);color:var(--bg)}
+.bilan-top .kicker{color:var(--accent)}
+.pb{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.pb-num{font:800 clamp(56px,7vw,76px)/.9 var(--display);font-stretch:118%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pb-unit{font:700 22px/1 var(--display);font-stretch:110%}
+.pb-sent{margin:12px 0 0;font-size:15px;opacity:.85}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;margin-top:12px}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.bilan-body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:18px}
+.ledger{display:flex;flex-direction:column;margin:0}
+.ledger div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line-soft)}
+.ledger dt{color:var(--ink-2)}
+.ledger dd{margin:0;font:500 15px var(--mono);text-align:right}
+.ledger .sum{border-bottom:0;border-top:1.5px solid var(--ink);padding-top:9px}
+.ledger .sum dt{color:var(--ink);font-weight:700}
+.ledger .sum dd{font-weight:500;font-size:17px}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.sub-h{font:700 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:11px var(--mono);fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:7px 9px;font:12px/1.35 var(--body);white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px}
+.tip b{font-family:var(--mono);font-weight:500}
+.miles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mile{background:var(--surface-2);border-radius:8px;padding:10px}
+.mile span{display:block;font-size:12px;color:var(--muted)}
+.mile b{display:block;font:500 16px/1.3 var(--mono)}
+.mile small{font-size:12px;color:var(--muted)}
+.box{background:var(--surface-2);border-radius:8px;padding:12px 14px;font-size:14px;color:var(--ink-2);display:flex;flex-direction:column;gap:8px}
+.box strong{color:var(--ink)}
+.box select{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:1px 4px}
+.big-inline{font:500 20px/1.2 var(--mono);color:var(--ink)}
+.meter{height:10px;border-radius:5px;background:var(--line-soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .25s}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.copied{font-size:13px;color:var(--good)}
+
+/* Détail du calcul */
+.calc{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.calc section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.calc h2{font-size:20px;font-stretch:108%;margin-bottom:12px}
+.formula{font:13.5px/1.9 var(--mono);color:var(--ink-2);overflow-x:auto;white-space:nowrap}
+.formula .l{display:block}
+.formula .eq{color:var(--ink);font-weight:500}
+.formula .hl{color:var(--accent);font-weight:500}
+.formula hr{border:0;border-top:1px dashed var(--line);margin:6px 0}
+.method{font-size:15px;color:var(--ink-2)}
+.method p{margin:0 0 10px}
+.method ul{margin:0 0 10px;padding-left:18px}
+.method li{margin-bottom:4px}
+.foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--muted);font-size:14px}
+.foot a{color:var(--accent);font-weight:600}
+
+/* Barre mobile */
+.mbar{display:none}
+
+@media (max-width: 1020px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .bilan{position:static}
+  .calc{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width: 720px){
+  .wrap{padding:20px 16px 110px}
+  .step{padding:18px 16px}
+  .row.head{display:none}
+  .m-lab{display:block}
+  .team-row{grid-template-columns:1fr 1fr;padding:14px 0;position:relative}
+  .task-row{grid-template-columns:1fr 1fr;padding:14px 0;position:relative}
+  .team-row .c-name,.task-row .c-name{grid-column:1 / -1;padding-right:36px}
+  .row .del{position:absolute;top:28px;right:0}
+  .out{text-align:left}
+  .invest{grid-template-columns:minmax(0,1fr)}
+  .miles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mile b{font-size:14px}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:12px;
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);font-size:14px}
+  .mbar b{font:800 22px/1 var(--display);font-stretch:112%}
+}
+@media (prefers-reduced-motion: reduce){ .meter i{transition:none} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="kicker">Rosa · assistante administrative sur WhatsApp</span>
+      <h1>Au bout de combien de mois Rosa est-elle rentable ?</h1>
+      <p class="lede">On chiffre le temps administratif de votre équipe, on le valorise à son coût horaire réel, puis on le compare au prix de Rosa. Tous les chiffres sont modifiables avec vous.</p>
+    </div>
+    <div class="presets">
+      <span class="lab">Point de départ</span>
+      <div class="chips" id="presets">
+        <button type="button" class="chip" data-preset="artisan" aria-pressed="false">Artisan seul</button>
+        <button type="button" class="chip" data-preset="tpe" aria-pressed="true">TPE 5 à 10 salariés</button>
+        <button type="button" class="chip" data-preset="pme" aria-pressed="false">PME 10 à 20 salariés</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="inputs">
+      <!-- 1. Équipe -->
+      <section class="step" aria-labelledby="h-equipe">
+        <div class="step-head">
+          <span class="step-no">1</span>
+          <div>
+            <h2 id="h-equipe">Qui fait l'administratif ?</h2>
+            <p>Le gérant, des salariés, ou les deux. Le coût de l'heure = salaire mensuel ÷ heures réellement travaillées.</p>
+          </div>
+        </div>
+        <div class="rows" id="team">
+          <div class="row head team-row">
+            <span>Poste</span><span>Nombre</span><span>Net / mois</span><span>h / semaine</span><span style="text-align:right">Coût de l'heure</span><span></span>
+          </div>
+        </div>
+        <button type="button" class="add" id="add-team">+ Ajouter un poste</button>
+        <div class="opt">
+          <p id="valo-help">Base <strong>salaire net</strong> : la plus prudente. Le coût employeur (charges comprises) est plus proche du coût réel pour l'entreprise.</p>
+          <div class="seg" role="group" aria-label="Base de valorisation">
+            <button type="button" data-valo="net" aria-pressed="true">Salaire net</button>
+            <button type="button" data-valo="employeur" aria-pressed="false">Coût employeur</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Temps -->
+      <section class="step" aria-labelledby="h-temps">
+        <div class="step-head">
+          <span class="step-no">2</span>
+          <div>
+            <h2 id="h-temps">Combien de temps Rosa fait gagner ?</h2>
+            <p>Estimez tâche par tâche, ou partez de l'objectif Rosa : une heure récupérée par jour et par utilisateur.</p>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Méthode de calcul" style="align-self:flex-start">
+          <button type="button" data-mode="taches" aria-pressed="true">Tâche par tâche</button>
+          <button type="button" data-mode="objectif" aria-pressed="false">Objectif 1 h / jour</button>
+        </div>
+
+        <div id="mode-taches" class="rows-wrap" style="display:flex;flex-direction:column;gap:14px">
+          <div class="rows" id="tasks">
+            <div class="row head task-row">
+              <span>Tâche</span><span>Temps / sem.</span><span>Faite par</span><span>Part Rosa</span><span style="text-align:right">Récupéré</span><span></span>
+            </div>
+          </div>
+          <div class="row-foot">
+            <button type="button" class="add" id="add-task">+ Ajouter une tâche</button>
+            <span class="total">Temps admin actuel <b id="t-actuel" class="num">0 h</b> · récupéré <b id="t-recup" class="num">0 h</b> par semaine</span>
+          </div>
+          <p class="hint">« Part Rosa » : le pourcentage du temps de la tâche que Rosa prend en charge. On reste volontairement en dessous de 100 % : il reste toujours une validation humaine.</p>
+        </div>
+
+        <div id="mode-objectif" hidden style="display:flex;flex-direction:column;gap:14px">
+          <div class="inline">
+            <label class="cell"><span class="lbl">Temps récupéré par jour</span>
+              <span class="unit"><input class="field num" id="obj-h" type="number" min="0" step="0.25"><i>h</i></span></label>
+            <label class="cell"><span class="lbl">Jours travaillés / semaine</span>
+              <span class="unit"><input class="field num" id="obj-j" type="number" min="1" max="7" step="0.5"><i>j</i></span></label>
+          </div>
+          <p class="hint" id="obj-explain"></p>
+        </div>
+      </section>
+
+      <!-- 3. Investissement -->
+      <section class="step" aria-labelledby="h-invest">
+        <div class="step-head">
+          <span class="step-no">3</span>
+          <div>
+            <h2 id="h-invest">Ce que coûte Rosa</h2>
+            <p>Installation et paramétrage sur mesure, puis un abonnement mensuel.</p>
+          </div>
+        </div>
+        <div class="invest">
+          <div class="cell">
+            <label class="lbl" for="install">Installation (une fois)</label>
+            <div class="slider-row">
+              <input type="range" id="install-range" min="3000" max="12000" step="250" aria-label="Prix d'installation">
+              <span class="unit"><input class="field num" id="install" type="number" min="0" step="250"><i>€</i></span>
+            </div>
+            <div class="scale"><span>3 000 €</span><span>7 500 €</span><span>12 000 €</span></div>
+          </div>
+          <label class="cell"><span class="lbl">Abonnement</span>
+            <span class="unit w3"><input class="field num" id="mensuel" type="number" min="0" step="1"><i>€/mois</i></span></label>
+        </div>
+        <div class="inline">
+          <label class="cell"><span class="lbl">Semaines travaillées / an</span>
+            <span class="unit w2"><input class="field num" id="semaines" type="number" min="1" max="52" step="1"><i>sem</i></span></label>
+          <label class="cell" id="coef-cell"><span class="lbl">Coef. net → coût employeur</span>
+            <span class="unit"><input class="field num" id="coef" type="number" min="1" max="3" step="0.05"><i>×</i></span></label>
+        </div>
+        <p class="hint">47 semaines = 52 moins 5 semaines de congés et jours fériés. Le coefficient 1,75 couvre le passage du net au brut (≈ ×1,3) puis les charges patronales (≈ ×1,35 après réductions).</p>
+      </section>
+    </div>
+
+    <!-- Bilan -->
+    <aside class="bilan" aria-live="polite">
+      <div class="bilan-top">
+        <span class="kicker">Retour sur investissement</span>
+        <div class="pb"><span class="pb-num" id="pb-num">–</span><span class="pb-unit" id="pb-unit">mois</span></div>
+        <span class="pill good" id="pb-pill">–</span>
+        <p class="pb-sent" id="pb-sent"></p>
+      </div>
+      <div class="bilan-body">
+        <dl class="ledger">
+          <div><dt>Temps récupéré</dt><dd id="k-heures">–</dd></div>
+          <div><dt>Valeur de ce temps</dt><dd id="k-gain">–</dd></div>
+          <div><dt>Abonnement Rosa</dt><dd id="k-abo">–</dd></div>
+          <div class="sum"><dt>Gain net chaque mois</dt><dd id="k-net">–</dd></div>
+        </dl>
+
+        <div>
+          <h3 class="sub-h" id="chart-title">Trésorerie cumulée (gains − coûts)</h3>
+          <div class="chart" id="chart"></div>
+        </div>
+
+        <div class="miles" id="miles"></div>
+
+        <div class="box">
+          <span>Pour être rentable en
+            <select id="target" aria-label="Délai visé">
+              <option value="6">6</option><option value="12" selected>12</option><option value="18">18</option><option value="24">24</option>
+            </select> mois, l'installation doit coûter au plus</span>
+          <span class="big-inline" id="max-price">–</span>
+        </div>
+
+        <div class="box" id="obj-box">
+          <span id="obj-text"></span>
+          <div class="meter" aria-hidden="true"><i id="obj-meter" style="width:0"></i></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="copy">Copier le résumé</button>
+          <span class="copied" id="copied" hidden>Résumé copié</span>
+        </div>
+        <textarea id="copy-fallback" class="field" rows="7" hidden readonly></textarea>
+      </div>
+    </aside>
+  </div>
+
+  <div class="calc">
+    <section aria-labelledby="h-calc">
+      <h2 id="h-calc">Le calcul, ligne par ligne</h2>
+      <div class="formula" id="formula"></div>
+    </section>
+    <section aria-labelledby="h-method" class="method">
+      <h2 id="h-method">Méthode et hypothèses</h2>
+      <p>Le temps récupéré n'est pas une économie de salaire. C'est du temps déjà payé qui repart vers un chantier, un client ou un devis en plus.</p>
+      <ul>
+        <li><strong>Coût de l'heure</strong> = salaire mensuel × 12 ÷ (heures par semaine × semaines travaillées).</li>
+        <li><strong>Gain mensuel</strong> = heures récupérées par semaine × coût de l'heure × semaines travaillées ÷ 12.</li>
+        <li><strong>Rentabilité</strong> = prix d'installation ÷ (gain mensuel − abonnement).</li>
+      </ul>
+      <p>Les estimations restent prudentes : base salaire net par défaut, et aucune tâche n'est comptée à 100 %. Les gains indirects (devis relancés à temps, impayés récupérés, moins d'erreurs) ne sont pas comptés.</p>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Estimation indicative, à affiner avec les vrais chiffres de l'entreprise.</span>
+    <span>Faire le calcul ensemble : <a href="https://calendly.com/hvignal42/30min" target="_blank" rel="noopener">réserver 30 minutes</a></span>
+  </footer>
+</div>
+
+<div class="mbar" aria-hidden="true"><span>Rentable en</span><b id="mbar-num">–</b><span id="mbar-net"></span></div>
+
+<script>
+(function(){
+  const PRESETS = {
+    artisan: {
+      equipe: [ {nom:"Gérant", nb:1, salaire:3000, heures:55} ],
+      taches: [
+        {nom:"Tri et réponse aux mails", h:3, p:0, pct:50},
+        {nom:"Création des devis et factures", h:3, p:0, pct:40},
+        {nom:"Relances devis et factures impayées", h:1.5, p:0, pct:70},
+        {nom:"Factures fournisseurs et rapprochement bancaire", h:2, p:0, pct:60},
+        {nom:"Prise de rendez-vous", h:1.5, p:0, pct:60},
+        {nom:"Rapports de chantier et documents", h:2, p:0, pct:50}
+      ]
+    },
+    tpe: {
+      equipe: [
+        {nom:"Gérant", nb:1, salaire:3500, heures:50},
+        {nom:"Assistante administrative", nb:1, salaire:1700, heures:35},
+        {nom:"Conducteur de travaux", nb:1, salaire:2600, heures:39}
+      ],
+      taches: [
+        {nom:"Tri et réponse aux mails", h:3, p:0, pct:50},
+        {nom:"Création des devis et factures", h:3, p:1, pct:40},
+        {nom:"Relances devis et factures impayées", h:2, p:0, pct:70},
+        {nom:"Factures fournisseurs et rapprochement bancaire", h:2, p:1, pct:60},
+        {nom:"Prise de rendez-vous", h:1.5, p:1, pct:60},
+        {nom:"Rapports de chantier et documents", h:3, p:2, pct:50}
+      ]
+    },
+    pme: {
+      equipe: [
+        {nom:"Gérant", nb:1, salaire:4500, heures:50},
+        {nom:"Assistante administrative", nb:2, salaire:1800, heures:35},
+        {nom:"Conducteur de travaux", nb:2, salaire:2800, heures:39}
+      ],
+      taches: [
+        {nom:"Tri et réponse aux mails", h:5, p:0, pct:50},
+        {nom:"Création des devis et factures", h:6, p:1, pct:40},
+        {nom:"Relances devis et factures impayées", h:3, p:1, pct:70},
+        {nom:"Factures fournisseurs et rapprochement bancaire", h:4, p:1, pct:60},
+        {nom:"Prise de rendez-vous", h:3, p:1, pct:60},
+        {nom:"Rapports de chantier et documents", h:6, p:2, pct:50}
+      ]
+    }
+  };
+
+  let uid = 0;
+  const S = {
+    mode:"taches", valo:"net", coef:1.75, semaines:47, objH:1, objJ:5,
+    install:7500, mensuel:149, target:12, equipe:[], taches:[], preset:"tpe"
+  };
+
+  function loadPreset(key){
+    const P = PRESETS[key];
+    S.preset = key;
+    S.equipe = P.equipe.map(e => Object.assign({id: ++uid}, e));
+    S.taches = P.taches.map(t => ({id: ++uid, nom:t.nom, h:t.h, profil:S.equipe[Math.min(t.p, S.equipe.length-1)].id, pct:t.pct}));
+  }
+
+  // ---------- Formatage ----------
+  const nf = (d) => new Intl.NumberFormat("fr-FR",{maximumFractionDigits:d, minimumFractionDigits:0});
+  const n0 = nf(0), n1 = nf(1), n2 = nf(2);
+  const eur = v => n0.format(Math.round(v)) + " €";
+  const eur2 = v => new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2, maximumFractionDigits:2}).format(v) + " €";
+  const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + n0.format(Math.abs(Math.round(v))) + " €";
+  const h1 = v => n1.format(v) + " h";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const num = v => { const x = parseFloat(String(v).replace(",", ".")); return isFinite(x) ? x : 0; };
+  const $ = id => document.getElementById(id);
+
+  // ---------- Rendu des tableaux ----------
+  const teamEl = $("team"), tasksEl = $("tasks");
+
+  function renderTeam(){
+    teamEl.querySelectorAll(".row:not(.head)").forEach(r => r.remove());
+    S.equipe.forEach(e => {
+      const r = document.createElement("div");
+      r.className = "row team-row"; r.dataset.id = e.id;
+      r.innerHTML =
+        `<label class="cell c-name"><span class="m-lab">Poste</span><input class="field" id="eq-${e.id}-nom" data-k="nom" type="text" value="${esc(e.nom)}"></label>` +
+        `<label class="cell"><span class="m-lab">Nombre</span><input class="field num" id="eq-${e.id}-nb" data-k="nb" type="number" min="0" step="1" value="${e.nb}" style="text-align:right"></label>` +
+        `<label class="cell"><span class="m-lab">Salaire net / mois</span><span class="unit"><input class="field num" id="eq-${e.id}-salaire" data-k="salaire" type="number" min="0" step="50" value="${e.salaire}"><i>€</i></span></label>` +
+        `<label class="cell"><span class="m-lab">Heures / semaine</span><span class="unit"><input class="field num" id="eq-${e.id}-heures" data-k="heures" type="number" min="1" step="1" value="${e.heures}"><i>h</i></span></label>` +
+        `<div class="cell"><span class="m-lab">Coût de l'heure</span><span class="out" data-o="taux">–</span></div>` +
+        `<button type="button" class="del" aria-label="Supprimer ce poste" ${S.equipe.length < 2 ? "disabled" : ""}>×</button>`;
+      teamEl.appendChild(r);
+    });
+  }
+
+  function optionsHTML(sel){
+    return S.equipe.map(e => `<option value="${e.id}" ${e.id === sel ? "selected" : ""}>${esc(e.nom || "Sans nom")}</option>`).join("");
+  }
+
+  function renderTasks(){
+    tasksEl.querySelectorAll(".row:not(.head)").forEach(r => r.remove());
+    S.taches.forEach(t => {
+      const r = document.createElement("div");
+      r.className = "row task-row"; r.dataset.id = t.id;
+      r.innerHTML =
+        `<label class="cell c-name"><span class="m-lab">Tâche</span><input class="field" id="ta-${t.id}-nom" data-k="nom" type="text" value="${esc(t.nom)}"></label>` +
+        `<label class="cell"><span class="m-lab">Temps / semaine</span><span class="unit"><input class="field num" id="ta-${t.id}-h" data-k="h" type="number" min="0" step="0.5" value="${t.h}"><i>h</i></span></label>` +
+        `<label class="cell"><span class="m-lab">Faite par</span><select class="field" id="ta-${t.id}-profil" data-k="profil">${optionsHTML(t.profil)}</select></label>` +
+        `<label class="cell"><span class="m-lab">Part Rosa</span><span class="unit"><input class="field num" id="ta-${t.id}-pct" data-k="pct" type="number" min="0" max="100" step="5" value="${t.pct}"><i>%</i></span></label>` +
+        `<div class="cell"><span class="m-lab">Récupéré</span><span class="out" data-o="recup">–</span></div>` +
+        `<button type="button" class="del" aria-label="Supprimer cette tâche">×</button>`;
+      tasksEl.appendChild(r);
+    });
+  }
+
+  function refreshSelects(){
+    tasksEl.querySelectorAll("select[data-k=profil]").forEach(sel => {
+      const t = S.taches.find(x => x.id === +sel.closest(".row").dataset.id);
+      sel.innerHTML = optionsHTML(t.profil);
+    });
+  }
+
+  teamEl.addEventListener("input", ev => {
+    const inp = ev.target, row = inp.closest(".row"); if (!row || !inp.dataset.k) return;
+    const e = S.equipe.find(x => x.id === +row.dataset.id);
+    e[inp.dataset.k] = inp.dataset.k === "nom" ? inp.value : num(inp.value);
+    if (inp.dataset.k === "nom") refreshSelects();
+    compute();
+  });
+  teamEl.addEventListener("click", ev => {
+    const b = ev.target.closest(".del"); if (!b || S.equipe.length < 2) return;
+    const id = +b.closest(".row").dataset.id;
+    S.equipe = S.equipe.filter(x => x.id !== id);
+    S.taches.forEach(t => { if (t.profil === id) t.profil = S.equipe[0].id; });
+    renderTeam(); renderTasks(); compute();
+  });
+  $("add-team").addEventListener("click", () => {
+    S.equipe.push({id: ++uid, nom:"Salarié", nb:1, salaire:2000, heures:35});
+    renderTeam(); refreshSelects(); compute();
+    $(`eq-${uid}-nom`).focus();
+  });
+
+  tasksEl.addEventListener("input", ev => {
+    const inp = ev.target, row = inp.closest(".row"); if (!row || !inp.dataset.k) return;
+    const t = S.taches.find(x => x.id === +row.dataset.id);
+    const k = inp.dataset.k;
+    t[k] = k === "nom" ? inp.value : k === "profil" ? +inp.value : num(inp.value);
+    compute();
+  });
+  tasksEl.addEventListener("change", ev => {
+    if (ev.target.dataset.k === "profil"){
+      const t = S.taches.find(x => x.id === +ev.target.closest(".row").dataset.id);
+      t.profil = +ev.target.value; compute();
+    }
+  });
+  tasksEl.addEventListener("click", ev => {
+    const b = ev.target.closest(".del"); if (!b) return;
+    const id = +b.closest(".row").dataset.id;
+    S.taches = S.taches.filter(x => x.id !== id);
+    renderTasks(); compute();
+  });
+  $("add-task").addEventListener("click", () => {
+    S.taches.push({id: ++uid, nom:"Nouvelle tâche", h:1, profil:S.equipe[0].id, pct:50});
+    renderTasks(); compute();
+    $(`ta-${uid}-nom`).select();
+  });
+
+  // ---------- Contrôles globaux ----------
+  function bindSeg(attr, key){
+    document.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener("click", () => {
+      S[key] = b.dataset[attr];
+      document.querySelectorAll(`[data-${attr}]`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      compute();
+    }));
+  }
+  bindSeg("valo", "valo");
+  bindSeg("mode", "mode");
+
+  const simple = {"obj-h":"objH", "obj-j":"objJ", mensuel:"mensuel", semaines:"semaines", coef:"coef"};
+  Object.keys(simple).forEach(id => {
+    $(id).value = S[simple[id]];
+    $(id).addEventListener("input", e => { S[simple[id]] = num(e.target.value); compute(); });
+  });
+  $("install").addEventListener("input", e => { S.install = num(e.target.value); $("install-range").value = S.install; compute(); });
+  $("install-range").addEventListener("input", e => { S.install = num(e.target.value); $("install").value = S.install; compute(); });
+  $("target").addEventListener("change", e => { S.target = +e.target.value; compute(); });
+
+  $("presets").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-preset]"); if (!b) return;
+    loadPreset(b.dataset.preset);
+    document.querySelectorAll("[data-preset]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    renderTeam(); renderTasks(); compute();
+  });
+
+  // ---------- Calcul ----------
+  let R = null;
+  function compute(){
+    const coef = S.valo === "employeur" ? (S.coef || 1) : 1;
+    const sem = Math.max(1, S.semaines || 47);
+    const prof = S.equipe.map(e => ({
+      e, taux: e.heures > 0 ? e.salaire * 12 / (e.heures * sem) * coef : 0, hSaved:0
+    }));
+    const byId = Object.fromEntries(prof.map(p => [p.e.id, p]));
+    const users = S.equipe.reduce((a,e) => a + Math.max(0, e.nb), 0);
+
+    let hActuel = 0;
+    if (S.mode === "taches"){
+      S.taches.forEach(t => {
+        const saved = Math.max(0, t.h) * Math.min(100, Math.max(0, t.pct)) / 100;
+        hActuel += Math.max(0, t.h);
+        if (byId[t.profil]) byId[t.profil].hSaved += saved;
+      });
+    } else {
+      prof.forEach(p => { p.hSaved = Math.max(0, p.e.nb) * S.objH * S.objJ; });
+    }
+    const hSem = prof.reduce((a,p) => a + p.hSaved, 0);
+    const gainSem = prof.reduce((a,p) => a + p.hSaved * p.taux, 0);
+    const gainMois = gainSem * sem / 12;
+    const net = gainMois - S.mensuel;
+    const payback = net > 0 ? S.install / net : Infinity;
+    const objSem = users * S.objH * S.objJ;
+
+    R = {prof, users, hActuel, hSem, gainSem, gainMois, net, payback, objSem, sem, coef};
+    paint();
+  }
+
+  // ---------- Affichage ----------
+  function paint(){
+    const {prof, users, hActuel, hSem, gainSem, gainMois, net, payback, objSem, sem, coef} = R;
+
+    // Coût horaire par poste
+    teamEl.querySelectorAll(".row:not(.head)").forEach(r => {
+      const p = prof.find(x => x.e.id === +r.dataset.id);
+      r.querySelector("[data-o=taux]").innerHTML = p ? `${eur2(p.taux)}<small>par heure</small>` : "–";
+    });
+    // Temps récupéré par tâche
+    tasksEl.querySelectorAll(".row:not(.head)").forEach(r => {
+      const t = S.taches.find(x => x.id === +r.dataset.id);
+      const saved = Math.max(0, t.h) * Math.min(100, Math.max(0, t.pct)) / 100;
+      r.querySelector("[data-o=recup]").innerHTML = `${h1(saved)}<small>par semaine</small>`;
+    });
+    $("t-actuel").textContent = h1(hActuel);
+    $("t-recup").textContent = h1(hSem);
+
+    $("mode-taches").hidden = S.mode !== "taches";
+    $("mode-taches").style.display = S.mode === "taches" ? "flex" : "none";
+    $("mode-objectif").hidden = S.mode !== "objectif";
+    $("mode-objectif").style.display = S.mode === "objectif" ? "flex" : "none";
+    $("obj-explain").textContent = `${n1.format(S.objH)} h × ${n1.format(S.objJ)} jours × ${users} utilisateur${users > 1 ? "s" : ""} = ${h1(objSem)} récupérées par semaine, réparties selon le coût horaire de chaque poste.`;
+    $("coef-cell").style.opacity = S.valo === "employeur" ? "1" : ".5";
+    $("valo-help").innerHTML = S.valo === "net"
+      ? "Base <strong>salaire net</strong> : la plus prudente. Le coût employeur (charges comprises) est plus proche du coût réel pour l'entreprise."
+      : `Base <strong>coût employeur</strong> : salaire net × ${n2.format(S.coef)}. C'est ce que l'heure coûte vraiment à l'entreprise.`;
+    $("install").value = S.install; $("install-range").value = Math.min(12000, Math.max(3000, S.install));
+
+    // Chiffre principal
+    const pbNum = $("pb-num"), pill = $("pb-pill"), sent = $("pb-sent");
+    if (isFinite(payback)){
+      pbNum.textContent = n1.format(payback);
+      $("pb-unit").textContent = "mois";
+      const cls = payback <= 12 ? "good" : payback <= 24 ? "warn" : "bad";
+      pill.className = "pill " + cls;
+      pill.textContent = payback <= 6 ? "Rentable en moins de 6 mois" : payback <= 12 ? "Rentable dans l'année" : payback <= 24 ? "Rentable en moins de 2 ans" : "Retour long";
+      sent.textContent = `L'installation est remboursée par le temps récupéré au cours du ${Math.ceil(payback)}e mois. Ensuite, Rosa rapporte ${eur(net)} par mois.`;
+      $("mbar-num").textContent = n1.format(payback) + " mois";
+    } else {
+      pbNum.textContent = "—"; $("pb-unit").textContent = "";
+      pill.className = "pill bad"; pill.textContent = "Pas rentable avec ces chiffres";
+      sent.textContent = "Le temps récupéré vaut moins que l'abonnement. Vérifiez les heures ou les salaires saisis.";
+      $("mbar-num").textContent = "—";
+    }
+    $("mbar-net").textContent = `${signed(net)} / mois`;
+
+    $("k-heures").textContent = `${h1(hSem)} / sem · ${n0.format(hSem * sem)} h / an`;
+    $("k-gain").textContent = `${eur(gainMois)} / mois`;
+    $("k-abo").textContent = `− ${eur(S.mensuel)} / mois`;
+    const kn = $("k-net"); kn.textContent = `${signed(net)} / mois`; kn.className = net >= 0 ? "pos" : "neg";
+
+    // Horizon du graphique
+    const H = isFinite(payback) ? Math.min(60, Math.max(36, Math.ceil((payback + 3) / 6) * 6)) : 36;
+    drawChart(H);
+
+    // Jalons
+    const cum = m => net * m - S.install;
+    const cost = m => S.install + S.mensuel * m;
+    $("miles").innerHTML = [12, 24, 36].map(m => {
+      const v = cum(m), roi = v / cost(m) * 100;
+      return `<div class="mile"><span>Après ${m} mois</span><b class="${v >= 0 ? "pos" : "neg"}">${signed(v)}</b><small>ROI ${roi >= 0 ? "+" : ""}${n0.format(roi)} %</small></div>`;
+    }).join("");
+
+    // Prix max
+    const maxP = net * S.target;
+    $("max-price").innerHTML = maxP > 0
+      ? `${eur(maxP)} <span style="font:400 13px var(--body);color:var(--muted)">(${S.target} × ${eur(net)} de gain net)</span>`
+      : "Aucun prix : le gain net est négatif";
+
+    // Objectif 1h/jour
+    const ratio = objSem > 0 ? hSem / objSem : 0;
+    const hTaches = S.taches.reduce((a,t) => a + Math.max(0, t.h) * Math.min(100, Math.max(0, t.pct)) / 100, 0);
+    const rT = objSem > 0 ? hTaches / objSem : 0;
+    $("obj-text").innerHTML = S.mode === "objectif"
+      ? `Contrôle : l'estimation tâche par tâche donne <strong>${h1(hTaches)}</strong> par semaine, soit ${n0.format(rT * 100)} % de l'objectif de ${h1(objSem)}. L'écart doit venir de tâches non listées.`
+      : `Objectif Rosa : ${n1.format(S.objH)} h/jour/utilisateur, soit <strong>${h1(objSem)}</strong> par semaine pour ${users} utilisateur${users > 1 ? "s" : ""}. Estimation tâche par tâche : <strong>${h1(hSem)}</strong> (${n0.format(ratio * 100)} % de l'objectif).`;
+    $("obj-meter").style.width = Math.min(100, (S.mode === "objectif" ? rT : ratio) * 100) + "%";
+
+    // Formule détaillée
+    const lines = [];
+    lines.push(`<span class="l">Base : ${S.valo === "net" ? "salaire net" : "salaire net × " + n2.format(coef)} · ${sem} semaines travaillées / an</span><hr>`);
+    prof.forEach(p => {
+      lines.push(`<span class="l">${esc(p.e.nom || "Sans nom")} : ${n0.format(p.e.salaire)} € × 12 ÷ (${n1.format(p.e.heures)} h × ${sem})${coef !== 1 ? " × " + n2.format(coef) : ""} = <span class="eq">${eur2(p.taux)} / h</span></span>`);
+    });
+    lines.push("<hr>");
+    prof.filter(p => p.hSaved > 0).forEach(p => {
+      lines.push(`<span class="l">${esc(p.e.nom || "Sans nom")} : ${n2.format(p.hSaved)} h récupérées × ${eur2(p.taux)} = <span class="eq">${eur2(p.hSaved * p.taux)} / sem</span></span>`);
+    });
+    lines.push(`<span class="l">Total : ${eur2(gainSem)} / sem × ${sem} ÷ 12 = <span class="eq">${eur(gainMois)} / mois</span></span>`);
+    lines.push(`<span class="l">Gain net : ${eur(gainMois)} − ${eur(S.mensuel)} = <span class="eq">${signed(net)} / mois</span></span>`);
+    lines.push("<hr>");
+    lines.push(isFinite(payback)
+      ? `<span class="l">Rentabilité : ${eur(S.install)} ÷ ${eur(net)} = <span class="hl">${n1.format(payback)} mois</span></span>`
+      : `<span class="l">Rentabilité : gain net ≤ 0, <span class="hl">jamais atteinte</span></span>`);
+    lines.push(`<span class="l">Sur 36 mois : ${eur(gainMois)} × 36 − (${eur(S.install)} + ${eur(S.mensuel)} × 36) = <span class="hl">${signed(cum(36))}</span></span>`);
+    $("formula").innerHTML = lines.join("");
+  }
+
+  // ---------- Graphique ----------
+  function niceStep(x){
+    const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+  const kE = v => v === 0 ? "0" : (v > 0 ? "+" : "−") + n1.format(Math.abs(v) / 1000) + " k€";
+
+  function drawChart(H){
+    const {net, payback} = R;
+    const W = 400, HT = 200, m = {l:54, r:10, t:16, b:26};
+    const iw = W - m.l - m.r, ih = HT - m.t - m.b;
+    const val = k => net * k - S.install;
+    const vs = []; for (let k = 0; k <= H; k++) vs.push(val(k));
+    let lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
+    if (hi - lo < 1) hi = lo + 1000;
+    const step = niceStep((hi - lo) / 4);
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    const x = k => m.l + k / H * iw, y = v => m.t + (hi - v) / (hi - lo) * ih;
+    const y0 = y(0);
+
+    let g = "";
+    for (let v = lo; v <= hi + 1e-6; v += step){
+      g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+      g += `<text x="${m.l - 6}" y="${y(v) + 3.5}" text-anchor="end">${kE(v)}</text>`;
+    }
+    for (let k = 0; k <= H; k += (H > 36 ? 12 : 6)){
+      g += `<text x="${x(k)}" y="${HT - 8}" text-anchor="middle">${k === 0 ? "0" : k + " m"}</text>`;
+    }
+    const line = vs.map((v,k) => `${k ? "L" : "M"}${x(k).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    const area = `${line}L${x(H)},${y0}L${x(0)},${y0}Z`;
+    let marker = "";
+    if (isFinite(payback) && payback <= H){
+      const px = x(payback);
+      marker = `<line x1="${px}" x2="${px}" y1="${m.t - 4}" y2="${HT - m.b}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>` +
+        `<circle cx="${px}" cy="${y0}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>` +
+        `<text x="${px + (px > W - 110 ? -6 : 6)}" y="${m.t + 4}" text-anchor="${px > W - 110 ? "end" : "start"}" style="fill:var(--ink);font-weight:500">Rentable : mois ${n1.format(payback)}</text>`;
+    }
+    $("chart").innerHTML =
+      `<svg viewBox="0 0 ${W} ${HT}" role="img" aria-label="Trésorerie cumulée sur ${H} mois">
+        <defs>
+          <clipPath id="cp-neg"><rect x="0" y="${y0}" width="${W}" height="${Math.max(0, HT - y0)}"/></clipPath>
+          <clipPath id="cp-pos"><rect x="0" y="0" width="${W}" height="${Math.max(0, y0)}"/></clipPath>
+        </defs>
+        ${g}
+        <path d="${area}" fill="var(--bad-soft)" clip-path="url(#cp-neg)"/>
+        <path d="${area}" fill="var(--good-soft)" clip-path="url(#cp-pos)"/>
+        <line x1="${m.l}" x2="${W - m.r}" y1="${y0}" y2="${y0}" stroke="var(--ink-2)" stroke-width="1.25"/>
+        <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+        ${marker}
+        <circle id="hv-dot" r="4.5" cx="-20" cy="-20" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+        <rect id="hv" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>
+      </svg><div class="tip" id="tip" hidden></div>`;
+
+    const svg = $("chart").querySelector("svg"), tip = $("tip"), dot = $("hv-dot");
+    const move = ev => {
+      const r = svg.getBoundingClientRect();
+      const sx = (ev.clientX - r.left) * W / r.width;
+      const k = Math.max(0, Math.min(H, Math.round((sx - m.l) / iw * H)));
+      const v = val(k);
+      dot.setAttribute("cx", x(k)); dot.setAttribute("cy", y(v));
+      tip.hidden = false;
+      tip.style.left = (x(k) * r.width / W) + "px";
+      tip.style.top = (y(v) * r.height / HT) + "px";
+      tip.innerHTML = `Mois ${k} · <b>${signed(v)}</b><br>gains ${eur(R.gainMois * k)} · coûts ${eur(S.install + S.mensuel * k)}`;
+    };
+    const hvRect = $("hv");
+    hvRect.addEventListener("pointermove", move);
+    hvRect.addEventListener("pointerdown", move);
+    hvRect.addEventListener("pointerleave", () => { tip.hidden = true; dot.setAttribute("cx", -20); });
+  }
+
+  // ---------- Copier le résumé ----------
+  function summary(){
+    const {users, hSem, gainMois, net, payback, sem} = R;
+    const cum36 = net * 36 - S.install;
+    return [
+      "Estimation du retour sur investissement de Rosa",
+      `Équipe concernée : ${users} utilisateur${users > 1 ? "s" : ""}`,
+      `Temps récupéré : ${h1(hSem)} par semaine, soit ${n0.format(hSem * sem)} h par an`,
+      `Valeur de ce temps : ${eur(gainMois)} par mois (base ${S.valo === "net" ? "salaire net" : "coût employeur"})`,
+      `Investissement : ${eur(S.install)} d'installation + ${eur(S.mensuel)} par mois`,
+      `Gain net : ${signed(net)} par mois`,
+      isFinite(payback) ? `Rentabilité atteinte en ${n1.format(payback)} mois` : "Rentabilité non atteinte avec ces chiffres",
+      `Bilan sur 3 ans : ${signed(cum36)}`,
+      "",
+      "Faire le calcul ensemble : https://calendly.com/hvignal42/30min"
+    ].join("\n");
+  }
+  $("copy").addEventListener("click", () => {
+    const txt = summary(), ok = $("copied"), fb = $("copy-fallback");
+    const showFallback = () => { fb.hidden = false; fb.value = txt; fb.focus(); fb.select(); };
+    try {
+      navigator.clipboard.writeText(txt).then(() => {
+        ok.hidden = false; fb.hidden = true; setTimeout(() => ok.hidden = true, 2200);
+      }, showFallback);
+    } catch (e) { showFallback(); }
+  });
+
+  // ---------- Démarrage ----------
+  loadPreset("tpe");
+  renderTeam(); renderTasks(); compute();
+})();
+</script>
+</body>
+</html>
