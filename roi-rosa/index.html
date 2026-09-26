@@ -545,7 +545,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     $("mensuel").value = S.mensuel;
 
     const minJour = users > 0 ? hSem / users / JOURS * 60 : 0;
-    $("k-heures").textContent = h1(hSem) + " / sem";
+    $("k-heures").textContent = n0.format(hSem * SEM_MOIS) + " h / mois";
     $("k-perso").textContent = users > 0 ? `soit ${n0.format(minJour)} min par jour et par personne` : "";
     $("k-gain").textContent = signed(gainMois) + " / mois";
     $("k-abo").textContent = "− " + eur(S.mensuel) + " / mois";
@@ -553,7 +553,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 
     const hMois = hSem * SEM_MOIS;
     $("k-plus").innerHTML = hMois > 0
-      ? `Chaque mois, Rosa vous rend <strong>${n0.format(hMois)} heures</strong> déjà payées. Consacrées à un chantier, un client ou un devis de plus, elles deviennent du chiffre d'affaires en plus.`
+      ? `<strong>${n0.format(hMois)} heures rendues chaque mois</strong> : ` +
+        prof.filter(p => p.h > 0).map(p => `${esc(p.e.nom || "Sans nom")} ${n0.format(p.h * SEM_MOIS)} h`).join(" · ") +
+        `.<br>Ces heures sont déjà payées. Réaffectées à d'autres tâches (un chantier, un client, un devis de plus), elles peuvent rapporter bien plus que leur valeur en salaire.`
       : "";
     const tot3 = net * 36 - S.install;
     const k3 = $("k-3ans"); k3.textContent = signed(tot3); k3.className = tot3 >= 0 ? "pos" : "neg";
@@ -580,7 +582,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     return [
       "Rentabilité de Rosa",
       `Modules : ${actifs || "aucun"}`,
-      `Temps rendu : ${h1(hSem)} par semaine`,
+      `Temps rendu : ${n0.format(hSem * SEM_MOIS)} heures par mois`,
       `Ce temps vaut : ${eur(gainMois)} par mois (${S.valo === "net" ? "salaire net" : "net + charges"})`,
       `Abonnement : ${eur(S.mensuel)} par mois`,
       `Gain net : ${signed(net)} par mois`,
