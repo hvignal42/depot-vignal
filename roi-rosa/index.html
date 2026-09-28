@@ -75,6 +75,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;font-stretch:112%;letter-spaci
 .m-lab{display:none;font-size:12px;color:var(--muted)}
 .field{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:7px 9px;min-width:0}
 .field:hover{border-color:var(--muted)}
+.field:disabled{background:var(--line-soft);color:var(--ink);opacity:1;cursor:not-allowed;border-color:transparent}
 .unit{position:relative;display:block}
 .unit .field{padding-right:28px;text-align:right}
 .unit.w3 .field{padding-right:76px}
@@ -307,11 +308,11 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 
   // Catalogue des modules Rosa, dans l'ordre d'affichage.
   const CATALOGUE = [
-    {id:"mails",        nom:"Mails",                  desc:"Tri et réponses"},
+    {id:"mails",        nom:"Mails",                  desc:"Tri et réponses", lock:70},
     {id:"agenda",       nom:"Agenda",                 desc:"Prise de rendez-vous"},
     {id:"devis",        nom:"Devis",                  desc:"Suivi et relances des devis"},
     {id:"relances",     nom:"Relances de factures",   desc:"Relances des impayés"},
-    {id:"fournisseurs", nom:"Factures fournisseurs",  desc:"Réception et classement"},
+    {id:"fournisseurs", nom:"Factures fournisseurs",  desc:"Réception et classement", lock:65},
     {id:"chantier",     nom:"Chantier",               desc:"Suivi de chantier"},
     {id:"cr",           nom:"Comptes rendus",         desc:"Espace d'échange des comptes rendus"},
     {id:"visio",        nom:"Comptes rendus de visio",desc:"Transcription, actions à mener, points clés"},
@@ -366,7 +367,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     S.equipe = P.equipe.map(e => Object.assign({id: ++uid}, e));
     S.mods = CATALOGUE.map(c => {
       const [on, h, p, pct] = P.mods[c.id];
-      return {id: ++uid, key:c.id, nom:c.nom, desc:c.desc, on:!!on, h, profil:S.equipe[Math.min(p, S.equipe.length - 1)].id, pct, custom:false};
+      return {id: ++uid, key:c.id, nom:c.nom, desc:c.desc, on:!!on, h, profil:S.equipe[Math.min(p, S.equipe.length - 1)].id, pct: c.lock ?? pct, lock: !!c.lock, custom:false};
     });
   }
 
@@ -447,7 +448,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       r.innerHTML = name +
         `<label class="cell"><span class="m-lab">Temps / semaine</span><span class="unit"><input class="field num" id="mo-${m.id}-h" data-k="h" type="number" min="0" step="0.5" value="${m.h}"><i>h</i></span></label>` +
         `<label class="cell"><span class="m-lab">Fait par</span><select class="field" id="mo-${m.id}-profil" data-k="profil">${optionsHTML(m.profil)}</select></label>` +
-        `<label class="cell"><span class="m-lab">Part Rosa</span><span class="unit"><input class="field num" id="mo-${m.id}-pct" data-k="pct" type="number" min="0" max="100" step="5" value="${m.pct}"><i>%</i></span></label>` +
+        `<label class="cell"><span class="m-lab">Part Rosa</span><span class="unit"><input class="field num" id="mo-${m.id}-pct" data-k="pct" type="number" min="0" max="100" step="5" value="${m.pct}" ${m.lock ? 'disabled title="Part fixe, identique pour toutes les entreprises"' : ""}><i>%</i></span></label>` +
         `<div class="cell"><span class="m-lab">Temps rendu</span><span class="out" data-o="recup">–</span></div>` +
         `<button type="button" class="del" aria-label="Retirer ce module">×</button>`;
       rowsEl.appendChild(r);
@@ -475,6 +476,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   rowsEl.addEventListener("input", ev => {
     const inp = ev.target, row = inp.closest(".row"); if (!row || !inp.dataset.k) return;
     const m = S.mods.find(x => x.id === +row.dataset.id), k = inp.dataset.k;
+    if (k === "pct" && m.lock) return;
     m[k] = k === "nom" ? inp.value : k === "profil" ? +inp.value : num(inp.value);
     if (k === "nom"){ const c = modsEl.querySelector(`[data-id="${m.id}"]`); if (c) c.textContent = m.nom || "Module"; }
     compute();
