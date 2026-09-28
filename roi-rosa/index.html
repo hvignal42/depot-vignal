@@ -213,8 +213,8 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
           <span style="flex:1"></span>
           <span class="lbl">Compter</span>
           <div class="seg" role="group" aria-label="Base de calcul du coût horaire">
-            <button type="button" data-valo="net" aria-pressed="true">Le salaire net</button>
-            <button type="button" data-valo="charges" aria-pressed="false">Net + charges</button>
+            <button type="button" data-valo="net" aria-pressed="false">Le salaire net</button>
+            <button type="button" data-valo="charges" aria-pressed="true">Net + charges</button>
           </div>
         </div>
         <p class="hint" id="valo-hint"></p>
@@ -359,7 +359,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   };
 
   let uid = 0;
-  const S = { valo:"net", install:7500, mensuel:149, equipe:[], mods:[] };
+  const S = { valo:"charges", install:7500, mensuel:149, equipe:[], mods:[] };
 
   function loadPreset(key){
     const P = PRESETS[key];
