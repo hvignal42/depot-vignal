@@ -367,7 +367,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     S.equipe = P.equipe.map(e => Object.assign({id: ++uid}, e));
     S.mods = CATALOGUE.map(c => {
       const [on, h, p, pct] = P.mods[c.id];
-      return {id: ++uid, key:c.id, nom:c.nom, desc:c.desc, on:!!on, h, profil:S.equipe[Math.min(p, S.equipe.length - 1)].id, pct: c.lock ?? pct, lock: !!c.lock, custom:false};
+      return {id: ++uid, key:c.id, nom:c.nom, desc:c.desc, on:!!on, h:0, profil:null, pct: c.lock ?? pct, lock: !!c.lock, custom:false};
     });
   }
 
@@ -413,7 +413,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     const b = ev.target.closest(".del"); if (!b || S.equipe.length < 2) return;
     const id = +b.closest(".row").dataset.id;
     S.equipe = S.equipe.filter(x => x.id !== id);
-    S.mods.forEach(m => { if (m.profil === id) m.profil = S.equipe[0].id; });
+    S.mods.forEach(m => { if (m.profil === id) m.profil = null; });
     renderTeam(); renderModRows(); compute();
   });
   $("add-team").addEventListener("click", () => {
@@ -424,7 +424,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 
   // ---------- Modules ----------
   const modsEl = $("mods"), rowsEl = $("modrows");
-  const optionsHTML = sel => S.equipe.map(e => `<option value="${e.id}" ${e.id === sel ? "selected" : ""}>${esc(e.nom || "Sans nom")}</option>`).join("");
+  const optionsHTML = sel => `<option value="" ${sel == null ? "selected" : ""}>Choisir…</option>` + S.equipe.map(e => `<option value="${e.id}" ${e.id === sel ? "selected" : ""}>${esc(e.nom || "Sans nom")}</option>`).join("");
 
   function renderChips(){
     modsEl.innerHTML = S.mods.map(m =>
@@ -446,7 +446,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
         ? `<label class="cell c-name"><span class="m-lab">Module</span><input class="field" id="mo-${m.id}-nom" data-k="nom" type="text" value="${esc(m.nom)}"></label>`
         : `<div class="cell c-name"><span class="mod-name">${esc(m.nom)}<small>${esc(m.desc)}</small></span></div>`;
       r.innerHTML = name +
-        `<label class="cell"><span class="m-lab">Temps / semaine</span><span class="unit"><input class="field num" id="mo-${m.id}-h" data-k="h" type="number" min="0" step="0.5" value="${m.h}"><i>h</i></span></label>` +
+        `<label class="cell"><span class="m-lab">Temps / semaine</span><span class="unit"><input class="field num" id="mo-${m.id}-h" data-k="h" type="number" min="0" step="0.5" value="${m.h || ""}" placeholder="0"><i>h</i></span></label>` +
         `<label class="cell"><span class="m-lab">Fait par</span><select class="field" id="mo-${m.id}-profil" data-k="profil">${optionsHTML(m.profil)}</select></label>` +
         `<label class="cell"><span class="m-lab">Part Rosa</span><span class="unit"><input class="field num" id="mo-${m.id}-pct" data-k="pct" type="number" min="0" max="100" step="5" value="${m.pct}" ${m.lock ? 'disabled title="Part fixe, identique pour toutes les entreprises"' : ""}><i>%</i></span></label>` +
         `<div class="cell"><span class="m-lab">Temps rendu</span><span class="out" data-o="recup">–</span></div>` +
@@ -462,7 +462,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   }
   modsEl.addEventListener("click", ev => {
     if (ev.target.id === "add-mod"){
-      S.mods.push({id: ++uid, nom:"Nouveau module", desc:"", on:true, h:1, profil:S.equipe[0].id, pct:50, custom:true});
+      S.mods.push({id: ++uid, nom:"Nouveau module", desc:"", on:true, h:0, profil:null, pct:50, custom:true});
       renderChips(); renderModRows(); compute();
       $(`mo-${uid}-nom`).select();
       return;
@@ -477,13 +477,13 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     const inp = ev.target, row = inp.closest(".row"); if (!row || !inp.dataset.k) return;
     const m = S.mods.find(x => x.id === +row.dataset.id), k = inp.dataset.k;
     if (k === "pct" && m.lock) return;
-    m[k] = k === "nom" ? inp.value : k === "profil" ? +inp.value : num(inp.value);
+    m[k] = k === "nom" ? inp.value : k === "profil" ? (inp.value ? +inp.value : null) : num(inp.value);
     if (k === "nom"){ const c = modsEl.querySelector(`[data-id="${m.id}"]`); if (c) c.textContent = m.nom || "Module"; }
     compute();
   });
   rowsEl.addEventListener("change", ev => {
     if (ev.target.dataset.k !== "profil") return;
-    S.mods.find(x => x.id === +ev.target.closest(".row").dataset.id).profil = +ev.target.value;
+    S.mods.find(x => x.id === +ev.target.closest(".row").dataset.id).profil = ev.target.value ? +ev.target.value : null;
     compute();
   });
   rowsEl.addEventListener("click", ev => {
@@ -570,7 +570,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       $("mbar-num").textContent = n1.format(payback) + " mois";
     } else {
       $("pb-num").textContent = "—"; $("pb-unit").textContent = "";
-      $("pb-sent").textContent = "Le temps rendu vaut moins que l'abonnement. Activez des modules ou vérifiez les heures.";
+      $("pb-sent").textContent = "Indiquez pour chaque module le temps passé par semaine et qui s'en occupe.";
       $("proof").innerHTML = `<span>Installation ÷ gain net</span>gain net négatif ou nul`;
       $("mbar-num").textContent = "—";
     }
