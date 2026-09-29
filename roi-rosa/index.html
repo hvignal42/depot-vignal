@@ -120,6 +120,11 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 
 /* Bilan */
 .bilan{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.perte{padding:22px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.perte-row{display:flex;gap:28px;margin-top:10px;flex-wrap:wrap}
+.perte-row b{display:block;font:800 44px/1 var(--display);font-stretch:112%;color:var(--accent);font-variant-numeric:tabular-nums}
+.perte-row span{font-size:14px;color:var(--ink-2)}
+.perte-det{margin:10px 0 0;font-size:13px;color:var(--ink-2)}
 .bilan-top{padding:22px;background:var(--ink);color:var(--bg)}
 .bilan-top .kicker{color:var(--accent)}
 .pb{display:flex;align-items:baseline;gap:10px;margin-top:10px}
@@ -263,6 +268,14 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 
     <!-- Bilan -->
     <aside class="bilan" aria-live="polite">
+      <div class="perte">
+        <span class="kicker">Aujourd'hui, l'administratif vous coûte</span>
+        <div class="perte-row">
+          <div><b id="p-heures">–</b><span>heures par mois</span></div>
+          <div><b id="p-euros">–</b><span>par mois</span></div>
+        </div>
+        <p class="perte-det" id="p-detail">Remplissez le temps passé sur chaque module.</p>
+      </div>
       <div class="bilan-top">
         <span class="kicker">Rosa est remboursée en</span>
         <div class="pb"><span class="pb-num" id="pb-num">–</span><span class="pb-unit" id="pb-unit">mois</span></div>
@@ -517,17 +530,25 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     const coef = S.valo === "charges" ? COEF_CHARGES : 1;
     const prof = S.equipe.map(e => ({e, taux: e.heures > 0 ? e.salaire * coef / (e.heures * SEM_MOIS) : 0, h:0}));
     const byId = Object.fromEntries(prof.map(p => [p.e.id, p]));
-    S.mods.filter(m => m.on).forEach(m => { if (byId[m.profil]) byId[m.profil].h += saved(m); });
+    prof.forEach(p => p.tot = 0);
+    S.mods.filter(m => m.on).forEach(m => { const p = byId[m.profil]; if (p){ p.h += saved(m); p.tot += Math.max(0, m.h); } });
+    const hTot = prof.reduce((a, p) => a + p.tot, 0) * SEM_MOIS;
+    const perte = prof.reduce((a, p) => a + p.tot * SEM_MOIS * p.taux, 0);
     const hSem = prof.reduce((a, p) => a + p.h, 0);
     const gainMois = prof.reduce((a, p) => a + p.h * SEM_MOIS * p.taux, 0);
     const net = gainMois - S.mensuel;
     const users = prof.reduce((a, p) => a + (p.h > 0 ? Math.max(0, p.e.nb) : 0), 0);
-    R = {prof, hSem, gainMois, net, users, payback: net > 0 ? S.install / net : Infinity};
+    R = {prof, hTot, perte, hSem, gainMois, net, users, payback: net > 0 ? S.install / net : Infinity};
     paint();
   }
 
   function paint(){
-    const {prof, hSem, gainMois, net, users, payback} = R;
+    const {prof, hSem, gainMois, net, users, payback, hTot, perte} = R;
+    $("p-heures").textContent = n0.format(hTot);
+    $("p-euros").textContent = eur(perte);
+    $("p-detail").textContent = hTot > 0
+      ? prof.filter(p => p.tot > 0).map(p => `${p.e.nom || "Sans nom"} : ${n0.format(p.tot * SEM_MOIS)} h, ${eur(p.tot * SEM_MOIS * p.taux)}`).join(" · ") + ` · soit ${eur(perte * 12)} par an.`
+      : "Remplissez le temps passé sur chaque module.";
 
     teamEl.querySelectorAll(".row:not(.head)").forEach(r => {
       const p = prof.find(x => x.e.id === +r.dataset.id);
@@ -583,6 +604,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     const actifs = S.mods.filter(m => m.on).map(m => m.nom).join(", ");
     return [
       "Rentabilité de Rosa",
+      `Aujourd'hui, l'administratif coûte : ${n0.format(R.hTot)} heures et ${eur(R.perte)} par mois`,
       `Modules : ${actifs || "aucun"}`,
       `Temps rendu : ${n0.format(hSem * SEM_MOIS)} heures par mois`,
       `Ce temps vaut : ${eur(gainMois)} par mois (${S.valo === "net" ? "salaire net" : "net + charges"})`,
