@@ -9,11 +9,11 @@ Tu es designer d'interface pour Rosa, une assistante administrative sur WhatsApp
 - Cohérence obligatoire avec la cloche de notifications déjà validée : trait fin de 1.6, extrémités arrondies, aucun angle vif.
 
 ## Style voulu
-Variante choisie : [A trait fin | B chevron | C fond rose | D plein bordeaux]
+Variante choisie : B. Chevron seul (pointe sans tige), trait fin bordeaux, tuile blanche.
 
 - Épuré, léger visuellement, moderne (esprit iOS 18 / Linear / Lucide), haut de gamme.
 - Bouton carré de 40 px, coins arrondis de 12 px, bordure de 1 px #ECE4E7, fond blanc.
-- Flèche : tige horizontale et pointe ouverte (pistes A, C, D), ou pointe seule (piste B).
+- Icône : la pointe seule, sans tige. Chevron gauche `M14.5 6l-6 6 6 6`, chevron droit `M9.5 6l6 6-6 6`.
 - Pas de dégradé, pas d'ombre lourde, pas d'effet 3D.
 
 ## Animation
@@ -24,13 +24,12 @@ Variante choisie : [A trait fin | B chevron | C fond rose | D plein bordeaux]
 
 ## Contraintes techniques
 - Icônes en `viewBox="0 0 24 24"`, affichées en 20 px dans le bouton, `stroke="currentColor"`, `stroke-width="1.6"`, `stroke-linecap="round"`, `stroke-linejoin="round"`.
-- Flèche gauche : tige `M19 12H5`, pointe `M11 6l-6 6 6 6`. Flèche droite : symétrique.
 - Chemins propres : 2 éléments maximum par icône, coordonnées à 1 décimale.
 - Accessibilité : `<button type="button">` avec `aria-label` (« Précédent » / « Suivant »), icône en `aria-hidden="true"`, vrai attribut `disabled`, focus visible (contour 2 px #E5487A, décalé de 2 px).
 - Les styles de l'état désactivé doivent passer devant ceux des variantes (attention à la spécificité CSS).
 
 ## Livrables
-1. `arrow-left.svg`, `arrow-right.svg` (et `chevron-left.svg`, `chevron-right.svg` si piste B).
+1. `chevron-left.svg` et `chevron-right.svg`.
 2. Un composant React `ArrowButton` avec les props `direction` ("left" | "right"), `disabled`, `onClick`, `label`, et un composant `Pager` qui affiche la paire.
 3. Le CSS complet : états normal, survol, clic, focus, désactivé, mode sombre, animation, `prefers-reduced-motion`.
 

@@ -1,4 +1,4 @@
-// Boutons précédent / suivant Rosa.
+// Boutons précédent / suivant Rosa. Piste retenue : B (chevron, trait fin), réglée par défaut.
 // direction : "left" | "right"
 // shape     : "fleche" (pistes A, C, D) | "chevron" (piste B)
 // variant   : "trait" (A, B) | "rose" (C) | "plein" (D)
@@ -13,7 +13,7 @@ const PATHS = {
   },
 };
 
-export function ArrowIcon({ direction = "left", shape = "fleche", size = 20 }) {
+export function ArrowIcon({ direction = "left", shape = "chevron", size = 20 }) {
   return (
     <svg
       className="rosa-arrow-icon"
@@ -34,7 +34,7 @@ export function ArrowIcon({ direction = "left", shape = "fleche", size = 20 }) {
 
 export function ArrowButton({
   direction = "left",
-  shape = "fleche",
+  shape = "chevron",
   variant = "trait",
   disabled = false,
   onClick,

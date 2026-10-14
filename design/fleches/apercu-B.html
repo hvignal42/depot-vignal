@@ -1,0 +1,37 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Chevrons Rosa</title><style>
+*{box-sizing:border-box;margin:0}
+body{width:900px;font-family:"DejaVu Sans",Arial,sans-serif;display:grid;grid-template-columns:1fr 1fr}
+section{padding:48px;display:flex;flex-direction:column;gap:22px}
+.light{background:#F6F3F4;color:#2A1A20;--ink:#8A1F42;--line:#ECE4E7;--bg:#fff;--off:#CDBFC4;--offbg:#FAF7F8;--hov:#E9C6D2}
+.dark{background:#1E1418;color:#F2B8C8;--ink:#F2B8C8;--line:#3A2830;--bg:#2A1C22;--off:#5E4A52;--offbg:#221A1E;--hov:#5A3442}
+h2{font-size:20px}
+p{font-size:13px;opacity:.75}
+.pair{display:flex;gap:10px}
+.btn{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .15s ease,border-color .2s,box-shadow .2s}
+.btn.s{width:40px;height:40px;border-radius:12px}
+.btn svg{width:24px;height:24px;transition:transform .28s cubic-bezier(.3,.7,.4,1.5)}
+.btn.s svg{width:20px;height:20px}
+.btn:hover:not(:disabled){border-color:var(--hov);box-shadow:0 4px 12px rgba(138,31,66,.1)}
+.btn.l:hover:not(:disabled) svg{transform:translateX(-2px)}
+.btn.r:hover:not(:disabled) svg{transform:translateX(2px)}
+.btn:active:not(:disabled){transform:scale(.94)}
+.btn:disabled{cursor:not-allowed;color:var(--off);background:var(--offbg)}
+.demo.l svg{animation:nl 1.8s cubic-bezier(.3,.7,.4,1.5) infinite}
+.demo.r svg{animation:nr 1.8s cubic-bezier(.3,.7,.4,1.5) infinite}
+@keyframes nl{0%,55%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}}
+@keyframes nr{0%,55%,100%{transform:translateX(0)}25%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.btn svg{transition:none;animation:none!important}}
+</style></head><body>
+<section class="light"><h2>Mode clair</h2>
+<p>Début de liste : « précédent » désactivé</p>
+<div class="pair"><button class="btn l" disabled aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="btn r demo" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+<p>Milieu : les deux actifs (taille réelle 40 px)</p>
+<div class="pair"><button class="btn s l" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="btn s r" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+</section>
+<section class="dark"><h2>Mode sombre</h2>
+<p>Fin de liste : « suivant » désactivé</p>
+<div class="pair"><button class="btn l demo" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="btn r" disabled aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+<p>Milieu : les deux actifs (taille réelle 40 px)</p>
+<div class="pair"><button class="btn s l" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="btn s r" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+</section>
+</body></html>
