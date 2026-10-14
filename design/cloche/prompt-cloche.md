@@ -8,7 +8,7 @@ Tu es designer d'icônes pour Rosa, une assistante administrative sur WhatsApp d
 - Le logo est un R épais aux angles arrondis, avec une petite boucle intérieure. L'icône doit avoir la même douceur : courbes pleines, pas d'angles vifs.
 
 ## Style voulu
-Variante choisie : [A trait fin | B trait + pastille | C duotone rose | D plein bordeaux | E fond rose | F signature Rosa]
+Variante choisie : B. Trait fin au repos, pastille rose quand une notification est non lue.
 
 - Épuré, léger visuellement, moderne (esprit iOS 18 / Linear / Lucide), haut de gamme.
 - Une seule cloche, de face, symétrique. Dôme arrondi, base légèrement évasée, battant en petit arc sous la base.
