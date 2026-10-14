@@ -1,0 +1,98 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;background:#F6F3F4;font-family:"DejaVu Sans",Arial,sans-serif;color:#2A1A20;padding:56px 56px 48px}
+h1{font-size:30px;font-weight:700;color:#8A1F42}
+p.s{font-size:16px;color:#7A6A70;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px}
+.card{background:#fff;border-radius:22px;padding:28px 26px 22px;display:flex;flex-direction:column;align-items:center;gap:18px;border:1px solid #EFE6E9}
+.tile{width:120px;height:120px;border-radius:28px;background:#fff;border:1.5px solid #ECE4E7;box-shadow:0 4px 14px rgba(138,31,66,.06);display:grid;place-items:center}
+.tile svg{width:52px;height:52px}
+.tile.soft{background:#FBEDF1;border-color:#F6DCE4}
+.sizes{display:flex;gap:22px;align-items:center}
+.sizes svg{display:block}
+.chip{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:1px solid #ECE4E7;background:#fff}
+.chip.dark{background:#1E1418;border-color:#1E1418}
+.lab{font-size:20px;font-weight:700}
+.lab i{font-style:normal;color:#8A1F42;margin-right:8px}
+.d{font-size:14px;color:#7A6A70;text-align:center;line-height:1.4;min-height:40px}
+</style></head><body>
+<h1>Cloche de notifications · Rosa</h1>
+<p class="s">6 pistes. En haut : la tuile telle qu'elle apparaîtra. En bas : taille réelle 24 px, sur fond clair et sur fond sombre.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Cloche de base, lignes arrondies -->
+    <symbol id="body" viewBox="0 0 24 24"><path d="M12 3.5c-3.3 0-5.6 2.6-5.6 5.9v2.8c0 1.1-.4 2.1-1.2 2.8l-.6.6c-.5.5-.1 1.4.6 1.4h13.6c.7 0 1.1-.9.6-1.4l-.6-.6c-.8-.7-1.2-1.7-1.2-2.8V9.4c0-3.3-2.3-5.9-5.6-5.9z"/></symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+
+<!-- A : Trait fin -->
+<div class="card">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+  <div class="lab"><i>A</i>Trait fin</div>
+  <div class="d">Contour seul, bordeaux Rosa. Le plus léger, style iOS.</div>
+  <div class="sizes">
+    <div class="chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+    <div class="chip dark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2B8C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+  </div>
+</div>
+
+<!-- B : Trait + pastille rose -->
+<div class="card">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/><circle cx="18.6" cy="4.9" r="2.8" fill="#E5487A" stroke="#fff" stroke-width="1.6"/></svg></div>
+  <div class="lab"><i>B</i>Trait + pastille</div>
+  <div class="d">Version A avec un point rose quand il y a une notification non lue.</div>
+  <div class="sizes">
+    <div class="chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/><circle cx="18.6" cy="4.9" r="2.8" fill="#E5487A" stroke="#fff" stroke-width="1.6"/></svg></div>
+    <div class="chip dark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2B8C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/><circle cx="18.6" cy="4.9" r="2.8" fill="#FF6F9C" stroke="#1E1418" stroke-width="1.6"/></svg></div>
+  </div>
+</div>
+
+<!-- C : Duotone rose -->
+<div class="card">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body" fill="#F7C9D6"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+  <div class="lab"><i>C</i>Duotone rose</div>
+  <div class="d">Contour bordeaux, intérieur rose poudré. Doux et chaleureux.</div>
+  <div class="sizes">
+    <div class="chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body" fill="#F7C9D6"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+    <div class="chip dark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2B8C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body" fill="#5A2335"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+  </div>
+</div>
+
+<!-- D : Plein bordeaux -->
+<div class="card">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="#8A1F42"><use href="#body"/><path d="M9.6 18.8h4.8c-.3 1.2-1.3 2-2.4 2s-2.1-.8-2.4-2z"/></svg></div>
+  <div class="lab"><i>D</i>Plein bordeaux</div>
+  <div class="d">Silhouette pleine, même couleur que le logo R. Très lisible en petit.</div>
+  <div class="sizes">
+    <div class="chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="#8A1F42"><use href="#body"/><path d="M9.6 18.8h4.8c-.3 1.2-1.3 2-2.4 2s-2.1-.8-2.4-2z"/></svg></div>
+    <div class="chip dark"><svg width="24" height="24" viewBox="0 0 24 24" fill="#F2B8C8"><use href="#body"/><path d="M9.6 18.8h4.8c-.3 1.2-1.3 2-2.4 2s-2.1-.8-2.4-2z"/></svg></div>
+  </div>
+</div>
+
+<!-- E : Tuile rose -->
+<div class="card">
+  <div class="tile soft"><svg viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+  <div class="lab"><i>E</i>Fond rose</div>
+  <div class="d">Trait fin posé sur une tuile rose pâle. Le bouton se voit sans crier.</div>
+  <div class="sizes">
+    <div class="chip" style="background:#FBEDF1;border-color:#F6DCE4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+    <div class="chip dark" style="background:#3A1D27;border-color:#3A1D27"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2B8C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/></svg></div>
+  </div>
+</div>
+
+<!-- F : Signature Rosa (boucle du logo) -->
+<div class="card">
+  <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/><path d="M10.6 13.2c-.9-.9-.8-2.4.2-3.1.9-.7 2.2-.5 2.9.4" stroke="#E5487A"/></svg></div>
+  <div class="lab"><i>F</i>Signature Rosa</div>
+  <div class="d">Trait fin + la petite boucle de votre logo R, en rose, dans la cloche.</div>
+  <div class="sizes">
+    <div class="chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A1F42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/><path d="M10.6 13.2c-.9-.9-.8-2.4.2-3.1.9-.7 2.2-.5 2.9.4" stroke="#E5487A"/></svg></div>
+    <div class="chip dark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2B8C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#body"/><path d="M10 19.3c.4.8 1.1 1.2 2 1.2s1.6-.4 2-1.2"/><path d="M10.6 13.2c-.9-.9-.8-2.4.2-3.1.9-.7 2.2-.5 2.9.4" stroke="#FF6F9C"/></svg></div>
+  </div>
+</div>
+
+</div>
+</body></html>
