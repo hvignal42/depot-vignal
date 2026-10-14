@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1000px;font-family:"DejaVu Sans",Arial,sans-serif;display:grid;grid-template-columns:1fr 1fr}
+section{padding:48px;display:flex;flex-direction:column;gap:28px}
+.light{background:#F6F3F4;color:#2A1A20}.dark{background:#1E1418;color:#F2B8C8}
+h2{font-size:20px}
+.row{display:flex;gap:28px;align-items:flex-end}
+.it{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;opacity:.85}
+.tile{width:120px;height:120px;border-radius:28px;display:grid;place-items:center;border:1.5px solid #ECE4E7;background:#fff}
+.dark .tile{background:#2A1C22;border-color:#3A2830}
+.chip{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:1px solid #ECE4E7;background:#fff}
+.dark .chip{background:#2A1C22;border-color:#3A2830}
+</style></head><body>
+<section class="light"><h2>Mode clair</h2>
+<div class="row"><div class="it"><div class="tile"><img src="bell.svg" width="52"></div>Au repos</div><div class="it"><div class="tile"><img src="bell-unread.svg" width="52"></div>Non lue</div></div>
+<div class="row"><div class="it"><div class="chip"><img src="bell.svg" width="24"></div>24 px</div><div class="it"><div class="chip"><img src="bell-unread.svg" width="24"></div>24 px</div><div class="it"><div class="chip"><img src="bell-unread.svg" width="16"></div>16 px</div></div>
+</section>
+<section class="dark"><h2>Mode sombre</h2>
+<div class="row"><div class="it"><div class="tile"><img src="bell-dark.svg" width="52"></div>Au repos</div><div class="it"><div class="tile"><img src="bell-unread-dark.svg" width="52"></div>Non lue</div></div>
+<div class="row"><div class="it"><div class="chip"><img src="bell-dark.svg" width="24"></div>24 px</div><div class="it"><div class="chip"><img src="bell-unread-dark.svg" width="24"></div>24 px</div><div class="it"><div class="chip"><img src="bell-unread-dark.svg" width="16"></div>16 px</div></div>
+</section>
+</body></html>
