@@ -1,0 +1,66 @@
+:root {
+  --rosa-ink: #8A1F42;
+  --rosa-ink-hover: #741936;
+  --rosa-rose: #FBEDF1;
+  --rosa-rose-hover: #F7DDE6;
+  --rosa-line: #ECE4E7;
+  --rosa-off: #CDBFC4;
+  --rosa-off-bg: #FAF7F8;
+  --rosa-surface: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rosa-ink: #F2B8C8; --rosa-ink-hover: #F7CAD7;
+    --rosa-rose: #3A1D27; --rosa-rose-hover: #47232F;
+    --rosa-line: #3A2830; --rosa-off: #5E4A52; --rosa-off-bg: #221A1E;
+    --rosa-surface: #2A1C22;
+  }
+}
+
+.rosa-pager { display: inline-flex; gap: 8px; }
+
+.rosa-arrow {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--rosa-line); background: var(--rosa-surface);
+  color: var(--rosa-ink); cursor: pointer;
+  transition: transform .15s ease, background-color .2s, border-color .2s, box-shadow .2s;
+}
+.rosa-arrow .rosa-arrow-icon {
+  transition: transform .28s cubic-bezier(.3, .7, .4, 1.5); /* léger rebond */
+}
+
+/* Survol : le bouton se colore à peine, la flèche glisse vers sa direction */
+.rosa-arrow:hover:not(:disabled) { border-color: #E9C6D2; box-shadow: 0 4px 12px rgba(138, 31, 66, .08); }
+.rosa-arrow--left:hover:not(:disabled)  .rosa-arrow-icon { transform: translateX(-2px); }
+.rosa-arrow--right:hover:not(:disabled) .rosa-arrow-icon { transform: translateX(2px); }
+
+/* Clic : le bouton s'enfonce légèrement */
+.rosa-arrow:active:not(:disabled) { transform: scale(.94); }
+
+.rosa-arrow:focus-visible { outline: 2px solid #E5487A; outline-offset: 2px; }
+
+/* Désactivé : rose grisé, aucune animation */
+.rosa-arrow:disabled {
+  cursor: not-allowed; color: var(--rosa-off);
+  background: var(--rosa-off-bg); border-color: var(--rosa-line); box-shadow: none;
+}
+
+/* Variante C : fond rose */
+.rosa-arrow--rose { background: var(--rosa-rose); border-color: transparent; }
+.rosa-arrow--rose:hover:not(:disabled) { background: var(--rosa-rose-hover); }
+
+/* Variante D : plein bordeaux */
+.rosa-arrow--plein { background: var(--rosa-ink); border-color: var(--rosa-ink); color: #fff; }
+.rosa-arrow--plein:hover:not(:disabled) { background: var(--rosa-ink-hover); border-color: var(--rosa-ink-hover); box-shadow: 0 6px 16px rgba(138, 31, 66, .25); }
+
+/* Désactivé : prioritaire sur les variantes */
+.rosa-arrow--rose:disabled,
+.rosa-arrow--plein:disabled {
+  color: var(--rosa-off); background: var(--rosa-off-bg); border-color: var(--rosa-line); box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rosa-arrow, .rosa-arrow .rosa-arrow-icon { transition: none; }
+  .rosa-arrow:active:not(:disabled) { transform: none; }
+}

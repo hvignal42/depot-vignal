@@ -1,0 +1,101 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Flèches Rosa</title><style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;background:#F6F3F4;font-family:"DejaVu Sans",Arial,sans-serif;color:#2A1A20;padding:56px 56px 48px}
+h1{font-size:30px;font-weight:700;color:#8A1F42}
+p.s{font-size:16px;color:#7A6A70;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:36px}
+.card{background:#fff;border-radius:22px;padding:30px 28px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;border:1px solid #EFE6E9}
+.pair{display:flex;gap:16px}
+.lab{font-size:20px;font-weight:700}
+.lab i{font-style:normal;color:#8A1F42;margin-right:8px}
+.d{font-size:14px;color:#7A6A70;text-align:center;line-height:1.4;max-width:420px}
+.sm{display:flex;gap:10px;align-items:center;font-size:12px;color:#9A8A90}
+
+/* Boutons */
+.btn{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;border:1.5px solid #ECE4E7;background:#fff;color:#8A1F42;cursor:pointer;
+  transition:transform .15s ease, background .2s, border-color .2s, box-shadow .2s}
+.btn svg{width:28px;height:28px;transition:transform .28s cubic-bezier(.3,.7,.4,1.5)}
+.btn.small{width:40px;height:40px;border-radius:12px}
+.btn.small svg{width:20px;height:20px}
+.btn:hover:not(:disabled){border-color:#E9C6D2;background:#FDF6F8;box-shadow:0 4px 12px rgba(138,31,66,.08)}
+.btn.l:hover:not(:disabled) svg{transform:translateX(-3px)}
+.btn.r:hover:not(:disabled) svg{transform:translateX(3px)}
+.btn:active:not(:disabled){transform:scale(.94)}
+.btn:disabled{cursor:not-allowed;background:#FAF7F8;border-color:#F1EAED;color:#CDBFC4}
+
+.btn.rose{background:#FBEDF1;border-color:#F6DCE4}
+.btn.rose:hover:not(:disabled){background:#F7DDE6;border-color:#F0C6D3}
+.btn.plein{background:#8A1F42;border-color:#8A1F42;color:#fff}
+.btn.plein:hover:not(:disabled){background:#741936;border-color:#741936;box-shadow:0 6px 16px rgba(138,31,66,.25)}
+
+/* Démo : l'animation tourne seule pour la voir sans survoler */
+.demo.l svg{animation:nl 1.8s cubic-bezier(.3,.7,.4,1.5) infinite}
+.demo.r svg{animation:nr 1.8s cubic-bezier(.3,.7,.4,1.5) infinite}
+@keyframes nl{0%,55%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}}
+@keyframes nr{0%,55%,100%{transform:translateX(0)}25%{transform:translateX(3px)}}
+.btn.rose:disabled,.btn.plein:disabled{background:#FAF7F8;border-color:#F1EAED;color:#CDBFC4;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.btn svg,.demo svg{transition:none;animation:none!important}}
+</style></head><body>
+<h1>Flèches de navigation · Rosa</h1>
+<p class="s">4 pistes. À gauche le bouton actif, à droite le bouton désactivé. Survolez un bouton actif pour voir l'animation (la flèche glisse, le bouton s'enfonce au clic).</p>
+
+<div class="grid">
+
+<div class="card">
+  <div class="pair">
+    <button class="btn l demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <button class="btn r" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="lab"><i>A</i>Trait fin</div>
+  <div class="d">Même trait que la cloche B. Flèche bordeaux, tuile blanche. La plus cohérente avec le reste.</div>
+  <div class="sm">
+    <button class="btn small l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <button class="btn small r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+    taille réelle 40 px
+  </div>
+</div>
+
+<div class="card">
+  <div class="pair">
+    <button class="btn l demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <button class="btn r" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="lab"><i>B</i>Chevron</div>
+  <div class="d">Juste la pointe, sans la tige. Encore plus léger, style iOS.</div>
+  <div class="sm">
+    <button class="btn small l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <button class="btn small r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    taille réelle 40 px
+  </div>
+</div>
+
+<div class="card">
+  <div class="pair">
+    <button class="btn rose l demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <button class="btn rose r" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="lab"><i>C</i>Fond rose</div>
+  <div class="d">Trait fin sur une tuile rose pâle. Les boutons se repèrent sans peser.</div>
+  <div class="sm">
+    <button class="btn small rose l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <button class="btn small rose r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+    taille réelle 40 px
+  </div>
+</div>
+
+<div class="card">
+  <div class="pair">
+    <button class="btn plein l demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <button class="btn plein r" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="lab"><i>D</i>Plein bordeaux</div>
+  <div class="d">Bouton actif plein, flèche blanche. Très clair sur ce qui est cliquable, plus présent.</div>
+  <div class="sm">
+    <button class="btn small plein l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <button class="btn small plein r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+    taille réelle 40 px
+  </div>
+</div>
+
+</div>
+</body></html>
