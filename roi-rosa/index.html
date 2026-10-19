@@ -292,6 +292,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
         <div class="three"><span>Sur 3 ans, installation payée</span><b id="k-3ans">–</b></div>
         <p class="how"><strong>Comment on calcule.</strong> Pour chaque poste, une heure coûte son salaire mensuel divisé par les heures travaillées dans le mois. Les heures que Rosa reprend sur chaque module sont multipliées par ce coût. On retire l'abonnement, puis on divise l'installation par ce gain net pour obtenir le nombre de mois.</p>
         <p class="plus" id="k-plus"></p>
+        <p class="plus" id="k-leads" hidden></p>
         <div class="actions">
           <button type="button" class="btn" id="copy">Copier le résumé</button>
           <span class="copied" id="copied" hidden>Résumé copié</span>
@@ -331,7 +332,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     {id:"visio",        nom:"Comptes rendus de visio",desc:"Transcription, actions à mener, points clés", lock:90},
     {id:"modeles",      nom:"Modèles de documents",   desc:"Documents générés depuis vos modèles", lock:60},
     {id:"stock",        nom:"Stock",                  desc:"Suivi du stock et du matériel"},
-    {id:"ao",           nom:"Appels d'offres",        desc:"Repérage et préparation des dossiers"}
+    {id:"ao",           nom:"Appels d'offres",        desc:"Repérage et préparation des dossiers"},
+    // Pas de « part Rosa » ici : ce module ne rend pas du temps, il aide à gagner des chantiers.
+    {id:"leads",        nom:"Demandes entrantes",     desc:"Questionnaire prospect, rendez-vous, alerte WhatsApp", ventes:true}
   ];
 
   // Pour chaque préréglage : [actif, heures/semaine, index du poste, part Rosa %]
@@ -342,7 +345,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       mods: {
         mails:[1,3,0,55], agenda:[1,1.5,0,60], devis:[1,1.5,0,60],
         relances:[1,1.5,0,60], fournisseurs:[1,2,0,70], chantier:[0,1.5,0,40], cr:[1,1.5,0,55],
-        visio:[0,1,0,70], modeles:[1,1,0,60], stock:[0,1,0,30], ao:[0,2,0,30]
+        visio:[0,1,0,70], modeles:[1,1,0,60], stock:[0,1,0,30], ao:[0,2,0,30], leads:[0,0,0,0]
       }
     },
     tpe: {
@@ -354,7 +357,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       mods: {
         mails:[1,3,0,55], agenda:[1,1.5,1,60], devis:[1,1.5,0,60],
         relances:[1,1.5,1,60], fournisseurs:[1,2,1,70], chantier:[0,2,1,40], cr:[1,2,1,55],
-        visio:[1,1,0,70], modeles:[1,1,1,60], stock:[0,1,1,30], ao:[0,2,0,30]
+        visio:[1,1,0,70], modeles:[1,1,1,60], stock:[0,1,1,30], ao:[0,2,0,30], leads:[0,0,0,0]
       }
     },
     pme: {
@@ -366,7 +369,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       mods: {
         mails:[1,5,0,55], agenda:[1,3,1,60], devis:[1,3,0,60],
         relances:[1,3,1,60], fournisseurs:[1,4,1,70], chantier:[0,4,1,40], cr:[1,4,1,55],
-        visio:[1,2,0,70], modeles:[1,2,1,60], stock:[1,2,1,30], ao:[1,3,0,30]
+        visio:[1,2,0,70], modeles:[1,2,1,60], stock:[1,2,1,30], ao:[1,3,0,30], leads:[0,0,0,0]
       }
     }
   };
@@ -380,7 +383,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     S.equipe = P.equipe.map(e => Object.assign({id: ++uid}, e));
     S.mods = CATALOGUE.map(c => {
       const [on, h, p, pct] = P.mods[c.id];
-      return {id: ++uid, key:c.id, nom:c.nom, desc:c.desc, on:!!on, h:0, profil:null, pct: c.lock ?? pct, lock: !!c.lock, custom:false};
+      return {id: ++uid, key:c.id, nom:c.nom, desc:c.desc, on:!!on, h:0, profil:null, pct: c.lock ?? pct, lock: !!c.lock, custom:false, ventes: !!c.ventes, panier: 6000, marge: 20};
     });
   }
 
@@ -395,7 +398,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   const num = v => { const x = parseFloat(String(v).replace(",", ".")); return isFinite(x) ? x : 0; };
   const clampPct = v => Math.min(100, Math.max(0, v));
   const $ = id => document.getElementById(id);
-  const saved = m => Math.max(0, m.h) * clampPct(m.pct) / 100;
+  const saved = m => m.ventes ? 0 : Math.max(0, m.h) * clampPct(m.pct) / 100;
+  // Marge d'un seul chantier signé en plus : aucun taux de conversion inventé, c'est au client de juger.
+  const venteMarge = m => Math.max(0, m.panier) * clampPct(m.marge) / 100;
 
   // ---------- Équipe ----------
   const teamEl = $("team");
@@ -458,6 +463,16 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       const name = m.custom
         ? `<label class="cell c-name"><span class="m-lab">Module</span><input class="field" id="mo-${m.id}-nom" data-k="nom" type="text" value="${esc(m.nom)}"></label>`
         : `<div class="cell c-name"><span class="mod-name">${esc(m.nom)}<small>${esc(m.desc)}</small></span></div>`;
+      if (m.ventes){
+        r.innerHTML = name +
+          `<label class="cell"><span class="m-lab">Panier moyen</span><span class="unit"><input class="field num" id="mo-${m.id}-panier" data-k="panier" type="number" min="0" step="500" value="${m.panier}" title="Montant moyen d'un chantier signé"><i>€</i></span></label>` +
+          `<label class="cell"><span class="m-lab">Marge</span><span class="unit"><input class="field num" id="mo-${m.id}-marge" data-k="marge" type="number" min="0" max="100" step="1" value="${m.marge}" title="Marge sur un chantier signé"><i>%</i></span></label>` +
+          `<div class="cell"><span class="m-lab">Pour 1 chantier</span><span class="out" style="text-align:left;color:var(--muted)">gagné en plus</span></div>` +
+          `<div class="cell"><span class="m-lab">Marge rapportée</span><span class="out" data-o="vente">–</span></div>` +
+          `<button type="button" class="del" aria-label="Retirer ce module">×</button>`;
+        rowsEl.appendChild(r);
+        return;
+      }
       r.innerHTML = name +
         `<label class="cell"><span class="m-lab">Temps / semaine</span><span class="unit"><input class="field num" id="mo-${m.id}-h" data-k="h" type="number" min="0" step="0.5" value="${m.h || ""}" placeholder="0"><i>h</i></span></label>` +
         `<label class="cell"><span class="m-lab">Fait par</span><select class="field" id="mo-${m.id}-profil" data-k="profil">${optionsHTML(m.profil)}</select></label>` +
@@ -558,7 +573,8 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     });
     rowsEl.querySelectorAll(".row:not(.head)").forEach(r => {
       const m = S.mods.find(x => x.id === +r.dataset.id);
-      r.querySelector("[data-o=recup]").textContent = h1(saved(m));
+      const o = r.querySelector("[data-o=recup]"); if (o) o.textContent = h1(saved(m));
+      const v = r.querySelector("[data-o=vente]"); if (v) v.textContent = eur(venteMarge(m));
     });
     $("valo-hint").textContent = S.valo === "net"
       ? "Calcul prudent : l'heure est valorisée au salaire net seulement."
@@ -580,6 +596,10 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
         prof.filter(p => p.h > 0).map(p => `${esc(p.e.nom || "Sans nom")} ${n0.format(p.h * SEM_MOIS)} h`).join(" · ") +
         `.<br>Ces heures sont déjà payées. Réaffectées à d'autres tâches (un chantier, un client, un devis de plus), elles peuvent rapporter bien plus que leur valeur en salaire.`
       : "";
+    const lm = S.mods.find(m => m.ventes && m.on);
+    const kl = $("k-leads"); kl.hidden = !lm;
+    if (lm) kl.innerHTML = `<strong>Demandes entrantes, à part du calcul ci-dessus.</strong> Ce module ne rend pas du temps : il aide à signer. Un seul chantier gagné en plus grâce à lui rapporte <strong>${eur(venteMarge(lm))}</strong> de marge` +
+      (S.mensuel > 0 ? `, soit ${n1.format(venteMarge(lm) / S.mensuel)} mois d'abonnement Rosa.` : ".");
     const tot3 = net * 36 - S.install;
     const k3 = $("k-3ans"); k3.textContent = signed(tot3); k3.className = tot3 >= 0 ? "pos" : "neg";
 
@@ -612,6 +632,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       `Gain net : ${signed(net)} par mois`,
       isFinite(payback) ? `Installation ${eur(S.install)} remboursée en ${n1.format(payback)} mois` : "Pas rentable avec ces chiffres",
       `Sur 3 ans : ${signed(net * 36 - S.install)}`,
+      ...S.mods.filter(m => m.ventes && m.on).map(m => `Demandes entrantes (hors calcul) : 1 chantier gagné en plus = ${eur(venteMarge(m))} de marge`),
       "",
       "Faire le calcul ensemble : https://calendly.com/hvignal42/30min"
     ].join("\n");
