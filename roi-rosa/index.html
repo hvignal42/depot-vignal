@@ -256,7 +256,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
           <div class="cell">
             <label class="lbl" for="install">Installation</label>
             <div class="slider-row">
-              <input type="range" id="install-range" min="3000" max="12000" step="250" aria-label="Prix d'installation">
+              <input type="range" id="install-range" min="6000" max="12000" step="250" aria-label="Prix d'installation">
               <span class="unit"><input class="field num" id="install" type="number" min="0" step="250"><i>€</i></span>
             </div>
           </div>
@@ -337,7 +337,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   // Pour chaque préréglage : [actif, heures/semaine, index du poste, part Rosa %]
   const PRESETS = {
     artisan: {
-      install: 5000,
+      install: 7500,
       equipe: [ {nom:"Gérant", nb:1, salaire:2500, heures:35} ],
       mods: {
         mails:[1,3,0,55], agenda:[1,1.5,0,60], devis:[1,1.5,0,60],
@@ -346,7 +346,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       }
     },
     tpe: {
-      install: 7500,
+      install: 8000,
       equipe: [
         {nom:"Gérant", nb:1, salaire:3000, heures:35},
         {nom:"Bureau", nb:2, salaire:1900, heures:35}
@@ -358,7 +358,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       }
     },
     pme: {
-      install: 10000,
+      install: 9000,
       equipe: [
         {nom:"Gérant", nb:1, salaire:4000, heures:35},
         {nom:"Bureau", nb:4, salaire:1900, heures:35}
@@ -372,7 +372,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   };
 
   let uid = 0;
-  const S = { valo:"charges", install:7500, mensuel:149, equipe:[], mods:[] };
+  const S = { valo:"charges", install:8000, mensuel:249, equipe:[], mods:[] };
 
   function loadPreset(key){
     const P = PRESETS[key];
@@ -564,7 +564,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       ? "Calcul prudent : l'heure est valorisée au salaire net seulement."
       : `Coût réel pour l'entreprise : net × ${n1.format(COEF_CHARGES)}, estimation basse des charges patronales.`;
     $("install").value = S.install;
-    $("install-range").value = Math.min(12000, Math.max(3000, S.install));
+    $("install-range").value = Math.min(12000, Math.max(6000, S.install));
     $("mensuel").value = S.mensuel;
 
     const minJour = users > 0 ? hSem / users / JOURS * 60 : 0;
